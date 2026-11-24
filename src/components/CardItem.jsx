@@ -1,66 +1,43 @@
-﻿function CardItem({ card }) {
-  return (
-    <div
-      style={{
-        border: "1px solid #444",
-        borderRadius: 12,
-        padding: 16,
-        textAlign: "left",
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-      }}
-    >
-      {card.image ? (
-        <img
-          src={card.image}
-          alt={card.name}
-          style={{
-            width: "100%",
-            height: 220,
-            objectFit: "contain",
-            borderRadius: 8,
-            backgroundColor: "rgba(255,255,255,0.04)",
-          }}
-        />
-      ) : (
-        <div
-          style={{
-            width: "100%",
-            height: 220,
-            borderRadius: 8,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "rgba(255,255,255,0.06)",
-            opacity: 0.7,
-          }}
-        >
-          Kartu #{card.id}
-        </div>
-      )}
+﻿import { useState } from "react";
 
-      <h3 style={{ margin: "4px 0 0", fontSize: 16 }}>{card.name}</h3>
-      <span style={{ fontSize: 13, opacity: 0.75 }}>
+function CardItem({ card }) {
+  const [imgError, setImgError] = useState(false);
+  const variant = [1, 2, 3].includes(Number(card.id)) ? Number(card.id) : 2;
+
+  return (
+    <article className="edu-card">
+      <div className={`edu-card-media edu-card-media--${variant}`}>
+        <span className={`edu-card-pill edu-card-pill--${variant}`}>
+          ERC-1155 • #{card.id}
+        </span>
+
+        {card.image && !imgError ? (
+          <img
+            src={card.image}
+            alt={card.name}
+            className="edu-card-img"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div className="edu-card-fallback">
+            <p className="edu-card-fallback-title">
+              ID #{card.id} • {card.kategori}
+            </p>
+            <p className="edu-card-fallback-sub">Koleksi Edukasi Pilah Sampah</p>
+          </div>
+        )}
+      </div>
+
+      <h3 className="edu-card-title">{card.name}</h3>
+      <span className="edu-card-meta">
         ID #{card.id} • {card.kategori}
       </span>
 
       {card.description && (
-        <p style={{ margin: 0, fontSize: 13, opacity: 0.85 }}>
-          {card.description}
-        </p>
+        <p className="edu-card-desc">{card.description}</p>
       )}
 
-      <div
-        style={{
-          marginTop: "auto",
-          paddingTop: 8,
-          borderTop: "1px solid rgba(255,255,255,0.12)",
-          display: "flex",
-          justifyContent: "space-between",
-          fontSize: 13,
-        }}
-      >
+      <div className="edu-card-footer">
         <span>
           Dimiliki: <strong>{card.balance}</strong>
         </span>
@@ -68,7 +45,7 @@
           Sisa Kuota: <strong>{card.remainingQuota}</strong>/{card.maxQuota}
         </span>
       </div>
-    </div>
+    </article>
   );
 }
 

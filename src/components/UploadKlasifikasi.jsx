@@ -1,32 +1,10 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { klasifikasiGambar } from "../services/api";
 import {
   CATEGORY_TO_CARD_ID,
   CARD_ID_TO_LABEL,
   mintSortifyCard,
 } from "../services/web3";
-
-const kartu = {
-  maxWidth: 560,
-  margin: "32px auto",
-  padding: 20,
-  border: "1px solid rgba(255,255,255,0.15)",
-  borderRadius: 12,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  gap: 16,
-};
-
-const baris = {
-  display: "flex",
-  flexWrap: "wrap",
-  justifyContent: "center",
-  alignItems: "center",
-  gap: 10,
-};
-
-const tombol = { padding: "6px 14px", cursor: "pointer" };
 
 export default function UploadKlasifikasi({
   account,
@@ -40,6 +18,7 @@ export default function UploadKlasifikasi({
   const [hasil, setHasil] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   // State untuk tahap 3 (Cek & Setujui) dan cetak kartu Web3
   const [kategoriFinal, setKategoriFinal] = useState("organik");
@@ -47,6 +26,8 @@ export default function UploadKlasifikasi({
   const [mintLoading, setMintLoading] = useState(false);
   const [mintError, setMintError] = useState(null);
   const [txResult, setTxResult] = useState(null);
+
+  const fileInputRef = useRef(null);
 
   const preview = useMemo(
     () => (file ? URL.createObjectURL(file) : null),
@@ -60,12 +41,29 @@ export default function UploadKlasifikasi({
 
   const alamatPenerima = penerima ?? account ?? "";
 
-  const pilihFile = (e) => {
-    setFile(e.target.files[0] ?? null);
+  const terimaFile = (selectedFile) => {
+    setFile(selectedFile ?? null);
     setHasil(null);
     setError(null);
     setMintError(null);
     setTxResult(null);
+  };
+
+  const pilihFile = (e) => {
+    terimaFile(e.target.files?.[0] ?? null);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const dropped = e.dataTransfer.files?.[0];
+    if (dropped && dropped.type.startsWith("image/")) {
+      terimaFile(dropped);
+    }
+  };
+
+  const bukaFilePicker = () => {
+    fileInputRef.current?.click();
   };
 
   const kirim = async () => {
@@ -136,126 +134,194 @@ export default function UploadKlasifikasi({
   };
 
   return (
-    <section style={kartu}>
-      <h2 style={{ margin: 0 }}>Klasifikasi Sampah</h2>
+    <section className="panel-card">
+      <div className="panel-header">
+        <div>
+          <h2 className="panel-title">Klasifikasi Sampah</h2>
+          <p className="panel-subtitle">
+            Unggah foto sampah untuk deteksi otomatis model AI dan klaim kartu edukasi
+          </p>
+        </div>
 
-      <div style={baris}>
-        <input type="file" accept="image/*" onChange={pilihFile} />
-        <select value={model} onChange={(e) => setModel(e.target.value)} style={{ padding: 6 }}>
-          <option value="cnn">CNN</option>
-          <option value="svm">SVM</option>
-        </select>
-        <button onClick={kirim} disabled={!file || loading} style={tombol}>
-          {loading ? "Memproses..." : "Klasifikasikan"}
-        </button>
+        <div className="upload-toolbar">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={pilihFile}
+            style={{ display: "none" }}
+          />
+
+          <div className="file-picker-box" onClick={bukaFilePicker} role="button" tabIndex={0}>
+            <span className="file-picker-btn">Pilih File</span>
+            <span className="file-picker-name">
+              {file ? file.name : "Tidak ada file yang dipilih"}
+            </span>
+          </div>
+
+          <select
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+            className="model-select"
+            aria-label="Pilih model klasifikasi"
+          >
+            <option value="cnn">Model: CNN</option>
+            <option value="svm">Model: SVM</option>
+          </select>
+
+          <button
+            onClick={kirim}
+            disabled={!file || loading}
+            className="btn-classify"
+          >
+            {loading ? "Memproses..." : "Klasifikasikan"}
+          </button>
+        </div>
       </div>
 
-      {file && preview && (
-        <img
-          src={preview}
-          alt="Pratinjau"
-          style={{ maxWidth: "100%", maxHeight: 320, objectFit: "contain", borderRadius: 8 }}
-        />
+      {error && (
+        <div className="alert-banner" style={{ marginBottom: 16 }}>
+          {error}
+        </div>
       )}
 
-      {error && <p style={{ color: "red", margin: 0 }}>{error}</p>}
-
-      {hasil && (
+      {!hasil ? (
         <div
-          style={{
-            width: "100%",
-            textAlign: "left",
-            borderTop: "1px solid rgba(255,255,255,0.15)",
-            paddingTop: 12,
+          className={`dropzone ${isDragging ? "dropzone--active" : ""}`}
+          onClick={bukaFilePicker}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
           }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
         >
-          <h3 style={{ margin: "0 0 4px" }}>Rekomendasi AI: {hasil.kategori}</h3>
-          {hasil.confidence !== null && (
-            <p style={{ margin: "0 0 8px" }}>Keyakinan: {(hasil.confidence * 100).toFixed(1)}%</p>
+          {file && preview ? (
+            <div className="preview-single">
+              <img src={preview} alt="Pratinjau" className="preview-img" />
+              <p className="dropzone-hint">
+                Klik gambar untuk mengganti foto, atau tekan <strong>Klasifikasikan</strong>.
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="dropzone-title">
+                Seret &amp; Lepas Foto Sampah di Sini, atau Klik &apos;Pilih File&apos;
+              </p>
+              <p className="dropzone-hint">
+                Mendukung gambar JPG, PNG • Kategori: Organik, Anorganik, dan Kertas
+              </p>
+            </>
           )}
-          {hasil.perlu_dicek && (
-            <p style={{ color: "#f59e0b", margin: "0 0 8px" }}>
-              Model kurang yakin. Periksa kembali hasilnya sebelum menyetujui.
-            </p>
-          )}
-          <p style={{ margin: "0 0 16px" }}>{hasil.penjelasan}</p>
-
+        </div>
+      ) : (
+        <div className="result-split">
           <div
-            style={{
-              borderTop: "1px dashed rgba(255,255,255,0.2)",
-              paddingTop: 12,
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-            }}
+            className="preview-frame"
+            onClick={bukaFilePicker}
+            title="Klik untuk mengganti gambar"
           >
-            <strong>Cek &amp; Setujui Kategori untuk Klaim Kartu ERC-1155</strong>
+            {preview && <img src={preview} alt="Pratinjau" />}
+            <span className="preview-change-hint">Klik untuk ganti foto</span>
+          </div>
 
-            <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span>Kategori Final (bisa dikoreksi jika AI meleset):</span>
-              <select
-                value={kategoriFinal}
-                onChange={(e) => setKategoriFinal(e.target.value)}
-                disabled={mintLoading || Boolean(txResult)}
-                style={{ padding: 6 }}
-              >
-                <option value="organik">ID #1 - Organik</option>
-                <option value="anorganik">ID #2 - Anorganik</option>
-                <option value="kertas">ID #3 - Daur Ulang / Kertas</option>
-              </select>
-            </label>
+          <div className="result-panel">
+            <h3 className="result-heading">Rekomendasi AI: {hasil.kategori}</h3>
 
-            <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span>Alamat Wallet Penerima:</span>
-              <input
-                type="text"
-                value={alamatPenerima}
-                onChange={(e) => setPenerima(e.target.value)}
-                disabled={mintLoading || Boolean(txResult)}
-                placeholder="0x..."
-                style={{ padding: 6 }}
-              />
-            </label>
-
-            <button
-              onClick={handleMint}
-              disabled={mintLoading || Boolean(txResult) || !account || !isSepolia || !isCurator}
-              style={{ ...tombol, fontWeight: "bold" }}
-            >
-              {mintLoading
-                ? "Menunggu Konfirmasi Blockchain..."
-                : txResult
-                ? `Kartu #${txResult.cardId} Sudah Dicetak ✓`
-                : `Setujui & Cetak Kartu #${CATEGORY_TO_CARD_ID[kategoriFinal]}`}
-            </button>
-
-            {!account && (
-              <small style={{ color: "#f59e0b" }}>
-                Hubungkan MetaMask terlebih dahulu untuk mencetak kartu.
-              </small>
+            {hasil.confidence !== null && (
+              <p className="result-confidence">
+                Keyakinan: {(hasil.confidence * 100).toFixed(1)}%
+              </p>
             )}
-            {account && !isSepolia && (
-              <small style={{ color: "#f59e0b" }}>
-                Jaringan belum di Sepolia. Klik tombol pindah jaringan di bagian atas.
-              </small>
+
+            {hasil.perlu_dicek && (
+              <p className="warning-note">
+                Model kurang yakin. Periksa kembali hasilnya sebelum menyetujui.
+              </p>
             )}
-            {account && isSepolia && !isCurator && (
-              <small style={{ color: "#f87171" }}>
-                Akun ini bukan kurator sehingga tidak bisa memanggil mintCard.
-              </small>
-            )}
-            {mintError && <p style={{ color: "#f87171", margin: 0 }}>{mintError}</p>}
-            {txResult && (
-              <div style={{ color: "#4ade80", fontSize: 14 }}>
-                <p style={{ margin: "0 0 4px" }}>
-                  Berhasil mencetak 1x Kartu #{txResult.cardId} ({txResult.kategori})!
-                </p>
-                <p style={{ margin: "0 0 4px" }}>Gas terpakai: {txResult.gasUsed}</p>
-                <a href={txResult.explorerUrl} target="_blank" rel="noreferrer">
-                  Lihat Transaksi di Sepolia Etherscan
-                </a>
+
+            <p className="result-desc">{hasil.penjelasan}</p>
+
+            <div className="mint-box">
+              <span className="mint-box-title">
+                Cek &amp; Setujui Kategori untuk Klaim Kartu ERC-1155
+              </span>
+
+              <div className="mint-form-grid">
+                <label className="field-group">
+                  <span>Kategori Final (bisa dikoreksi jika AI meleset):</span>
+                  <select
+                    value={kategoriFinal}
+                    onChange={(e) => setKategoriFinal(e.target.value)}
+                    disabled={mintLoading || Boolean(txResult)}
+                    className="field-input"
+                  >
+                    <option value="organik">ID #1 - Organik</option>
+                    <option value="anorganik">ID #2 - Anorganik</option>
+                    <option value="kertas">ID #3 - Kertas</option>
+                  </select>
+                </label>
+
+                <label className="field-group">
+                  <span>Alamat Wallet Penerima:</span>
+                  <input
+                    type="text"
+                    value={alamatPenerima}
+                    onChange={(e) => setPenerima(e.target.value)}
+                    disabled={mintLoading || Boolean(txResult)}
+                    placeholder="0x..."
+                    className="field-input field-input--mono"
+                  />
+                </label>
               </div>
-            )}
+
+              <button
+                onClick={handleMint}
+                disabled={
+                  mintLoading ||
+                  Boolean(txResult) ||
+                  !account ||
+                  !isSepolia ||
+                  !isCurator
+                }
+                className="btn-mint"
+              >
+                {mintLoading
+                  ? "Menunggu Konfirmasi Blockchain..."
+                  : txResult
+                  ? `Kartu #${txResult.cardId} Sudah Dicetak ✓`
+                  : `Setujui & Cetak Kartu #${CATEGORY_TO_CARD_ID[kategoriFinal]}`}
+              </button>
+
+              {!account && (
+                <small className="helper-warn">
+                  Hubungkan MetaMask terlebih dahulu untuk mencetak kartu.
+                </small>
+              )}
+              {account && !isSepolia && (
+                <small className="helper-warn">
+                  Jaringan belum di Sepolia. Klik tombol pindah jaringan di bagian atas.
+                </small>
+              )}
+              {account && isSepolia && !isCurator && (
+                <small className="helper-err">
+                  Akun ini bukan kurator sehingga tidak bisa memanggil mintCard.
+                </small>
+              )}
+              {mintError && <p className="helper-err">{mintError}</p>}
+
+              {txResult && (
+                <div className="tx-success-box">
+                  <span>
+                    Berhasil mencetak 1x Kartu #{txResult.cardId} ({txResult.kategori})!
+                  </span>
+                  <span>Gas terpakai: {txResult.gasUsed}</span>
+                  <a href={txResult.explorerUrl} target="_blank" rel="noreferrer">
+                    Lihat Transaksi di Sepolia Etherscan
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

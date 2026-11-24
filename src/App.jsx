@@ -87,49 +87,56 @@ function App() {
   }, [account, isSepolia, provider, refreshKey]);
 
   return (
-    <div style={{ padding: 24, maxWidth: 960, margin: "0 auto" }}>
-      <h1>Sortify | Edukasi Pilah Sampah</h1>
+    <div className="sortify-page">
+      <header className="sortify-header">
+        <div className="brand-group">
+          <div className="brand-logo">S</div>
+          <div>
+            <h1 className="brand-title">Sortify | Edukasi Pilah Sampah</h1>
+            <p className="brand-subtitle">
+              Klasifikasi Sampah Cerdas &amp; Koleksi Kartu Edukasi ERC-1155
+            </p>
+          </div>
+        </div>
 
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: 12,
-          marginBottom: 12,
-        }}
-      >
-        {account ? (
-          <>
-            <span>
-              Terhubung: <strong>{short(account)}</strong> (chainId: {chainId})
-            </span>
-            {!isSepolia ? (
-              <button onClick={switchToSepolia}>
+        <div className="header-actions">
+          <a
+            href={`${SEPOLIA_EXPLORER}/address/${CONTRACT_ADDRESS}`}
+            target="_blank"
+            rel="noreferrer"
+            className="contract-pill"
+          >
+            Kontrak: {short(CONTRACT_ADDRESS)}
+          </a>
+
+          {account ? (
+            !isSepolia ? (
+              <button onClick={switchToSepolia} className="btn-switch-net">
                 Pindah ke Sepolia ({SEPOLIA_CHAIN_ID})
               </button>
             ) : (
-              <span style={{ color: isCurator ? "#4ade80" : "#f59e0b" }}>
-                {isCurator ? "Sepolia • Kurator Aktif" : "Sepolia • Pengguna Biasa"}
-              </span>
-            )}
-          </>
-        ) : (
-          <button onClick={connect}>Connect Wallet</button>
-        )}
+              <div
+                className={`wallet-badge ${
+                  isCurator ? "" : "wallet-badge--user"
+                }`}
+                title={`Terhubung ke chainId ${chainId}`}
+              >
+                <span className="wallet-addr">{short(account)}</span>
+                <span className="wallet-role">
+                  {isCurator ? "Kurator Aktif • Sepolia" : "Pengguna Biasa • Sepolia"}
+                </span>
+              </div>
+            )
+          ) : (
+            <button onClick={connect} className="btn-connect">
+              Connect Wallet
+            </button>
+          )}
+        </div>
+      </header>
 
-        <a
-          href={`${SEPOLIA_EXPLORER}/address/${CONTRACT_ADDRESS}`}
-          target="_blank"
-          rel="noreferrer"
-          style={{ fontSize: 13 }}
-        >
-          Kontrak: {short(CONTRACT_ADDRESS)}
-        </a>
-      </div>
-
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {web3Error && <p style={{ color: "#f87171" }}>{web3Error}</p>}
+      {error && <div className="alert-banner">{error}</div>}
+      {web3Error && <div className="alert-banner">{web3Error}</div>}
 
       <UploadKlasifikasi
         account={account}
@@ -139,31 +146,34 @@ function App() {
         onMintSuccess={() => setRefreshKey((k) => k + 1)}
       />
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginTop: 24,
-        }}
-      >
-        <h2 style={{ margin: 0 }}>Galeri Kartu ERC-1155</h2>
-        <button
-          onClick={() => setRefreshKey((k) => k + 1)}
-          disabled={loadingWeb3}
-        >
-          {loadingWeb3 ? "Memuat..." : "Muat Ulang Data"}
-        </button>
-      </div>
-      <div style={{ marginTop: 12 }}>
-        <CardGallery cards={cards} loading={loadingWeb3 && !cards.length} />
-      </div>
+      <section>
+        <div className="section-head-row">
+          <h2 className="section-title">Galeri Kartu ERC-1155</h2>
+          <button
+            onClick={() => setRefreshKey((k) => k + 1)}
+            disabled={loadingWeb3}
+            className="btn-reload"
+          >
+            {loadingWeb3 ? "Memuat..." : "Muat Ulang Data"}
+          </button>
+        </div>
 
-      <h2 style={{ marginTop: 32 }}>Riwayat Transaksi Minting (Sepolia)</h2>
-      <TxHistory
-        transactions={transactions}
-        loading={loadingWeb3 && !transactions.length}
-      />
+        <CardGallery cards={cards} loading={loadingWeb3 && !cards.length} />
+      </section>
+
+      <section className="panel-card">
+        <div className="tx-header-row">
+          <h2 className="panel-title">Riwayat Transaksi Minting (Sepolia)</h2>
+          <span className="tx-network-label">
+            Jaringan: Ethereum Sepolia Testnet
+          </span>
+        </div>
+
+        <TxHistory
+          transactions={transactions}
+          loading={loadingWeb3 && !transactions.length}
+        />
+      </section>
     </div>
   );
 }

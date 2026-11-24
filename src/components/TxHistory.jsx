@@ -1,39 +1,53 @@
 ﻿const shortText = (t) => (t ? `${t.slice(0, 8)}...${t.slice(-6)}` : "-");
 
 function TxHistory({ transactions, loading }) {
-  if (loading) return <p>Memuat riwayat transaksi dari Sepolia...</p>;
-  if (!transactions.length) return <p>Belum ada transaksi minting di kontrak ini.</p>;
+  if (loading) {
+    return (
+      <p className="empty-state">Memuat riwayat transaksi dari Sepolia...</p>
+    );
+  }
+
+  if (!transactions.length) {
+    return (
+      <p className="empty-state">Belum ada transaksi minting di kontrak ini.</p>
+    );
+  }
 
   return (
-    <div style={{ overflowX: "auto" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+    <div className="tx-table-wrap">
+      <table className="tx-table">
         <thead>
-          <tr style={{ textAlign: "left", borderBottom: "1px solid #444" }}>
-            <th style={{ padding: 8 }}>Tx Hash</th>
-            <th style={{ padding: 8 }}>Kartu</th>
-            <th style={{ padding: 8 }}>Jumlah</th>
-            <th style={{ padding: 8 }}>Penerima</th>
-            <th style={{ padding: 8 }}>Blok</th>
-            <th style={{ padding: 8 }}>Status</th>
+          <tr>
+            <th>Tx Hash</th>
+            <th>Kartu</th>
+            <th>Jumlah</th>
+            <th>Penerima</th>
+            <th>Blok</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>
           {transactions.map((tx, idx) => (
-            <tr key={`${tx.txHash}-${idx}`} style={{ borderBottom: "1px solid #333" }}>
-              <td style={{ padding: 8, fontFamily: "monospace" }}>
-                <a href={tx.explorerUrl} target="_blank" rel="noreferrer">
+            <tr key={`${tx.txHash}-${idx}`}>
+              <td>
+                <a
+                  href={tx.explorerUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tx-hash-link"
+                >
                   {shortText(tx.txHash)}
                 </a>
               </td>
-              <td style={{ padding: 8 }}>
+              <td className="tx-card-label">
                 #{tx.cardId} - {tx.kategori}
               </td>
-              <td style={{ padding: 8 }}>{tx.amount}</td>
-              <td style={{ padding: 8, fontFamily: "monospace" }}>
-                {shortText(tx.to)}
+              <td>{tx.amount}</td>
+              <td className="tx-mono">{shortText(tx.to)}</td>
+              <td>{tx.blockNumber}</td>
+              <td>
+                <span className="status-pill">Success</span>
               </td>
-              <td style={{ padding: 8 }}>{tx.blockNumber}</td>
-              <td style={{ padding: 8, color: "#4ade80" }}>Success</td>
             </tr>
           ))}
         </tbody>

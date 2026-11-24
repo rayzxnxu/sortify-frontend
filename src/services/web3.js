@@ -19,7 +19,7 @@ export const CATEGORY_TO_CARD_ID = {
 export const CARD_ID_TO_LABEL = {
   1: "Organik",
   2: "Anorganik",
-  3: "Daur Ulang / Kertas",
+  3: "Kertas",
 };
 
 export function ipfsToHttp(uri) {
