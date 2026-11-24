@@ -109,3 +109,26 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+button {
+  background-color: #16a34a;
+  color: #ffffff;
+  border: 1px solid #22c55e;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  background-color: #15803d;
+}
+
+button:disabled {
+  background-color: #374151;
+  border-color: #4b5563;
+  color: #9ca3af;
+  opacity: 0.6;
+  cursor: not-allowed !important;
+}

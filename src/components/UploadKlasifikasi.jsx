@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { klasifikasiGambar } from "../services/api";
 import {
   CATEGORY_TO_CARD_ID,
@@ -36,7 +36,6 @@ export default function UploadKlasifikasi({
   onMintSuccess,
 }) {
   const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState(null);
   const [model, setModel] = useState("cnn");
   const [hasil, setHasil] = useState(null);
   const [error, setError] = useState(null);
@@ -44,23 +43,22 @@ export default function UploadKlasifikasi({
 
   // State untuk tahap 3 (Cek & Setujui) dan cetak kartu Web3
   const [kategoriFinal, setKategoriFinal] = useState("organik");
-  const [penerima, setPenerima] = useState("");
+  const [penerima, setPenerima] = useState(null);
   const [mintLoading, setMintLoading] = useState(false);
   const [mintError, setMintError] = useState(null);
   const [txResult, setTxResult] = useState(null);
 
-  useEffect(() => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : null),
+    [file]
+  );
 
   useEffect(() => {
-    if (account && !penerima) {
-      setPenerima(account);
-    }
-  }, [account, penerima]);
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  const alamatPenerima = penerima ?? account ?? "";
 
   const pilihFile = (e) => {
     setFile(e.target.files[0] ?? null);
@@ -96,11 +94,12 @@ export default function UploadKlasifikasi({
   };
 
   const handleMint = async () => {
+    if (txResult) return;
     setMintError(null);
     setTxResult(null);
 
     const cardId = CATEGORY_TO_CARD_ID[kategoriFinal];
-    const targetAddr = (penerima || account || "").trim();
+    const targetAddr = (alamatPenerima || account || "").trim();
 
     if (!account || !signer) {
       setMintError("Hubungkan MetaMask terlebih dahulu.");
@@ -197,6 +196,7 @@ export default function UploadKlasifikasi({
               <select
                 value={kategoriFinal}
                 onChange={(e) => setKategoriFinal(e.target.value)}
+                disabled={mintLoading || Boolean(txResult)}
                 style={{ padding: 6 }}
               >
                 <option value="organik">ID #1 - Organik</option>
@@ -209,8 +209,9 @@ export default function UploadKlasifikasi({
               <span>Alamat Wallet Penerima:</span>
               <input
                 type="text"
-                value={penerima}
+                value={alamatPenerima}
                 onChange={(e) => setPenerima(e.target.value)}
+                disabled={mintLoading || Boolean(txResult)}
                 placeholder="0x..."
                 style={{ padding: 6 }}
               />
@@ -218,11 +219,13 @@ export default function UploadKlasifikasi({
 
             <button
               onClick={handleMint}
-              disabled={mintLoading || !account || !isSepolia || !isCurator}
+              disabled={mintLoading || Boolean(txResult) || !account || !isSepolia || !isCurator}
               style={{ ...tombol, fontWeight: "bold" }}
             >
               {mintLoading
                 ? "Menunggu Konfirmasi Blockchain..."
+                : txResult
+                ? `Kartu #${txResult.cardId} Sudah Dicetak ✓`
                 : `Setujui & Cetak Kartu #${CATEGORY_TO_CARD_ID[kategoriFinal]}`}
             </button>
 
