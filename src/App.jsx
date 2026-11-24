@@ -23,7 +23,7 @@ function App() {
     switchToSepolia,
   } = useWallet();
 
-  const [isCurator, setIsCurator] = useState(false);
+  const [curatorStatus, setCuratorStatus] = useState(false);
   const [cards, setCards] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loadingWeb3, setLoadingWeb3] = useState(false);
@@ -31,20 +31,20 @@ function App() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const short = (addr) => `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+  const isCurator = Boolean(account && isSepolia && curatorStatus);
 
   useEffect(() => {
+    if (!account || !isSepolia) return;
     let active = true;
-    if (!account || !isSepolia) {
-      setIsCurator(false);
-      return;
-    }
+
     checkIsCurator(account, provider)
       .then((status) => {
-        if (active) setIsCurator(status);
+        if (active) setCuratorStatus(status);
       })
       .catch(() => {
-        if (active) setIsCurator(false);
+        if (active) setCuratorStatus(false);
       });
+
     return () => {
       active = false;
     };
@@ -54,27 +54,32 @@ function App() {
     let active = true;
     const readProvider = isSepolia ? provider : null;
 
-    setLoadingWeb3(true);
-    setWeb3Error(null);
+    const loadWeb3Data = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setLoadingWeb3(true);
+      setWeb3Error(null);
 
-    Promise.allSettled([
-      fetchAllCards(account, readProvider),
-      fetchMintHistory(readProvider),
-    ])
-      .then(([cardsRes, txRes]) => {
-        if (!active) return;
-        if (cardsRes.status === "fulfilled") {
-          setCards(cardsRes.value);
-        } else {
-          setWeb3Error(`Gagal memuat kartu Sepolia: ${cardsRes.reason?.message || cardsRes.reason}`);
-        }
-        if (txRes.status === "fulfilled") {
-          setTransactions(txRes.value);
-        }
-      })
-      .finally(() => {
-        if (active) setLoadingWeb3(false);
-      });
+      const [cardsRes, txRes] = await Promise.allSettled([
+        fetchAllCards(account, readProvider),
+        fetchMintHistory(readProvider),
+      ]);
+
+      if (!active) return;
+      if (cardsRes.status === "fulfilled") {
+        setCards(cardsRes.value);
+      } else {
+        setWeb3Error(
+          `Gagal memuat kartu Sepolia: ${cardsRes.reason?.message || cardsRes.reason}`
+        );
+      }
+      if (txRes.status === "fulfilled") {
+        setTransactions(txRes.value);
+      }
+      setLoadingWeb3(false);
+    };
+
+    loadWeb3Data();
 
     return () => {
       active = false;
@@ -83,9 +88,17 @@ function App() {
 
   return (
     <div style={{ padding: 24, maxWidth: 960, margin: "0 auto" }}>
-      <h1>Sortify — Kartu Edukasi Web3</h1>
+      <h1>Sortify | Edukasi Pilah Sampah</h1>
 
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginBottom: 12 }}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 12,
+          marginBottom: 12,
+        }}
+      >
         {account ? (
           <>
             <span>
@@ -126,9 +139,19 @@ function App() {
         onMintSuccess={() => setRefreshKey((k) => k + 1)}
       />
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginTop: 24,
+        }}
+      >
         <h2 style={{ margin: 0 }}>Galeri Kartu ERC-1155</h2>
-        <button onClick={() => setRefreshKey((k) => k + 1)} disabled={loadingWeb3}>
+        <button
+          onClick={() => setRefreshKey((k) => k + 1)}
+          disabled={loadingWeb3}
+        >
           {loadingWeb3 ? "Memuat..." : "Muat Ulang Data"}
         </button>
       </div>
@@ -137,7 +160,10 @@ function App() {
       </div>
 
       <h2 style={{ marginTop: 32 }}>Riwayat Transaksi Minting (Sepolia)</h2>
-      <TxHistory transactions={transactions} loading={loadingWeb3 && !transactions.length} />
+      <TxHistory
+        transactions={transactions}
+        loading={loadingWeb3 && !transactions.length}
+      />
     </div>
   );
 }
