@@ -6,7 +6,6 @@
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite)](https://vite.dev/)
 [![Ethers.js](https://img.shields.io/badge/Ethers.js-6.17-3C3C3D)](https://docs.ethers.org/)
 [![Network](https://img.shields.io/badge/Network-Ethereum%20Sepolia-8A2BE2)](https://sepolia.etherscan.io/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ---
 
@@ -14,11 +13,11 @@
 
 **Sortify** adalah aplikasi web edukatif berbasis blockchain yang membantu masyarakat belajar memilah sampah dengan benar. Frontend ini berfungsi sebagai jembatan antara dua sistem utama:
 
-| Lapisan | Teknologi | Peran |
-|---|---|---|
-| **Antarmuka Pengguna** | React 19 + Vite | SPA yang dijalankan di browser |
-| **Backend AI** | FastAPI (`sortify-ai`) | Klasifikasi gambar sampah via model CNN/SVM |
-| **Blockchain** | Smart Contract ERC-1155 di Ethereum Sepolia | Minting & kepemilikan kartu edukasi on-chain |
+| Lapisan                | Teknologi                                   | Peran                                        |
+| ---------------------- | ------------------------------------------- | -------------------------------------------- |
+| **Antarmuka Pengguna** | React 19 + Vite                             | SPA yang dijalankan di browser               |
+| **Backend AI**         | FastAPI (`sortify-ai`)                      | Klasifikasi gambar sampah via model CNN/SVM  |
+| **Blockchain**         | Smart Contract ERC-1155 di Ethereum Sepolia | Minting & kepemilikan kartu edukasi on-chain |
 
 ### Alur Kerja Tingkat Tinggi
 
@@ -47,6 +46,7 @@ Hanya akun yang telah didaftarkan sebagai **Kurator** di dalam smart contract (`
 ## ✅ Fitur Utama
 
 ### 1. Koneksi Wallet & Deteksi Jaringan
+
 - Tombol **Connect Wallet** memanggil MetaMask melalui `ethers.BrowserProvider`.
 - Otomatis mendeteksi apakah pengguna berada di jaringan **Ethereum Sepolia** (Chain ID `11155111`).
 - Jika jaringan salah, tombol **Pindah ke Sepolia** muncul dan memanggil `wallet_switchEthereumChain` (menambahkan otomatis via `wallet_addEthereumChain` jika belum ada).
@@ -54,32 +54,38 @@ Hanya akun yang telah didaftarkan sebagai **Kurator** di dalam smart contract (`
 - Mendengarkan event `accountsChanged` dan `chainChanged` dari MetaMask secara reaktif.
 
 ### 2. Unggah & Drag-and-Drop Foto Sampah
+
 - Area **dropzone** mendukung klik (dialog file) maupun seret-dan-lepas (`drag & drop`) file gambar.
 - Pratinjau gambar langsung ditampilkan setelah file dipilih.
 - Format yang didukung: JPG, PNG (semua tipe `image/*`).
 
 ### 3. Pilihan Model Klasifikasi AI (CNN / SVM)
+
 - Dropdown memilih model yang dikirim ke backend: `cnn` atau `svm`.
 - Hasil klasifikasi mencakup: **kategori** (Organik / Anorganik / Kertas), **tingkat keyakinan** (confidence %), dan **penjelasan edukatif**.
 - Jika confidence rendah, tampil peringatan `perlu_dicek` agar kurator lebih teliti.
 
 ### 4. Koreksi Kategori Final oleh Kurator
+
 - Setelah hasil AI muncul, kurator dapat **mengubah kategori** melalui dropdown jika AI meleset.
 - Kurator juga dapat menentukan **alamat wallet penerima** kartu (default: wallet kurator sendiri).
 - Tombol **Setujui & Cetak Kartu** hanya aktif jika: wallet terhubung + jaringan Sepolia + akun terdaftar sebagai kurator di kontrak.
 
 ### 5. Minting Kartu ERC-1155 On-Chain
+
 - Memanggil fungsi `mintCard(to, cardId, amount)` pada smart contract `SortifyCards`.
 - Setelah konfirmasi blockchain, menampilkan: ID kartu, gas terpakai, dan tautan **Lihat Transaksi di Sepolia Etherscan**.
 - Galeri dan riwayat transaksi diperbarui otomatis setelah minting sukses.
 
 ### 6. Galeri Kartu ERC-1155
+
 - Menampilkan 3 kartu edukasi (ID #1 Organik, #2 Anorganik, #3 Kertas) dalam grid responsif.
 - Data setiap kartu diambil langsung dari kontrak: `maxQuota`, `currentSupply`, `balanceOf`, dan `uri`.
 - Gambar & metadata (nama, deskripsi, atribut) diambil dari **IPFS** via gateway Pinata (`ipfsToHttp`).
 - Komponen `CardItem` menampilkan: badge ERC-1155, gambar IPFS, nama, deskripsi, jumlah dimiliki, dan sisa kuota.
 
 ### 7. Riwayat Transaksi Minting
+
 - Mengambil event `CardMinted` dari smart contract menggunakan `contract.queryFilter` dengan fallback rentang blok (10.000 → 5.000 → 1.000 blok terakhir) untuk kompatibilitas RPC publik.
 - Tabel menampilkan: **Tx Hash** (dengan tautan Sepolia Etherscan), **Kartu**, **Jumlah**, **Penerima**, **Nomor Blok**, dan **Status**.
 
@@ -87,15 +93,15 @@ Hanya akun yang telah didaftarkan sebagai **Kurator** di dalam smart contract (`
 
 ## 🛠️ Tech Stack
 
-| Kategori | Paket | Versi |
-|---|---|---|
-| **UI Framework** | `react` | ^19.3.1 |
-| **UI DOM** | `react-dom` | ^19.3.1 |
-| **Build Tool** | `vite` | ^8.3.6 |
-| **React Plugin** | `@vitejs/plugin-react` | ^6.1.2 |
-| **Ethereum SDK** | `ethers` | ^6.17.0 |
-| **Linting** | `eslint` + plugins | ^10.14.0 |
-| **Bahasa** | JavaScript (ES Modules) | — |
+| Kategori         | Paket                   | Versi    |
+| ---------------- | ----------------------- | -------- |
+| **UI Framework** | `react`                 | ^19.3.1  |
+| **UI DOM**       | `react-dom`             | ^19.3.1  |
+| **Build Tool**   | `vite`                  | ^8.3.6   |
+| **React Plugin** | `@vitejs/plugin-react`  | ^6.1.2   |
+| **Ethereum SDK** | `ethers`                | ^6.17.0  |
+| **Linting**      | `eslint` + plugins      | ^10.14.0 |
+| **Bahasa**       | JavaScript (ES Modules) | —        |
 
 ---
 
@@ -131,9 +137,9 @@ sortify-frontend/
 │   │   ├── api.js             # Fungsi fetch ke backend FastAPI
 │   │   └── web3.js            # Fungsi Ethers.js: kontrak, IPFS, minting
 │   │
-│   ├── App.css                # CSS utama komponen & layout
+│   ├── App.css                # File bawaan Vite (tidak digunakan aktif)
 │   ├── App.jsx                # Root komponen: orkestrasi seluruh state
-│   ├── index.css              # CSS global / reset
+│   ├── index.css              # Stylesheet utama tema & layout aplikasi
 │   └── main.jsx               # Entry point React DOM
 │
 ├── .gitignore
@@ -161,8 +167,9 @@ Pastikan semua prasyarat berikut telah terpenuhi sebelum menjalankan proyek:
 
 3. **Backend `sortify-ai` aktif** di `localhost:8000`  
    Pastikan server FastAPI klasifikasi sampah sudah berjalan:
+
    ```bash
-   uvicorn main:app --reload
+   uvicorn api.main:app --reload
    ```
 
 4. **Sepolia ETH** di wallet kurator (untuk membayar gas fee)  
@@ -178,7 +185,7 @@ Pastikan semua prasyarat berikut telah terpenuhi sebelum menjalankan proyek:
 ### 1. Klona & Instalasi Dependensi
 
 ```bash
-git clone https://github.com/<username>/sortify-frontend.git
+git clone https://github.com/rayzxnxu/sortify-frontend.git
 cd sortify-frontend
 npm install
 ```
@@ -195,7 +202,7 @@ Pastikan file [`src/contracts/SortifyCards-frontend.json`](src/contracts/Sortify
 ```
 
 > [!NOTE]
-> File ini di-*import* langsung oleh `src/services/web3.js`. Jika kontrak di-*redeploy*, perbarui field `address` di sini.
+> File ini di-_import_ langsung oleh `src/services/web3.js`. Jika kontrak di-_redeploy_, perbarui field `address` di sini.
 
 ### 3. Konfigurasi URL API Backend (Opsional)
 
@@ -277,15 +284,19 @@ npm run preview
 ## 🖼️ Screenshot Antarmuka
 
 ### Halaman Awal — Belum Connect Wallet
+
 ![Halaman awal sebelum connect wallet](screenshots/01_halaman_awal.png)
 
 ### Hasil Klasifikasi AI & Form Minting
+
 ![Hasil klasifikasi sampah dan form cetak kartu](screenshots/02_hasil_klasifikasi.png)
 
 ### Galeri Kartu ERC-1155
+
 ![Galeri tiga kartu edukasi ERC-1155](screenshots/03_galeri_kartu.png)
 
 ### Riwayat Transaksi Minting (Sepolia)
+
 ![Tabel riwayat transaksi minting dengan tautan Etherscan](screenshots/04_riwayat_transaksi.png)
 
 > [!NOTE]
@@ -295,43 +306,43 @@ npm run preview
 
 ## 🔗 Smart Contract
 
-| Atribut | Nilai |
-|---|---|
-| **Nama Kontrak** | `SortifyCards` |
-| **Standar Token** | ERC-1155 (Multi-Token) |
-| **Jaringan** | Ethereum Sepolia Testnet |
-| **Alamat** | [`0xb3805146AA3d936934De0ebDEeb471668837674B`](https://sepolia.etherscan.io/address/0xb3805146AA3d936934De0ebDEeb471668837674B) |
-| **Explorer** | [Lihat di Sepolia Etherscan](https://sepolia.etherscan.io/address/0xb3805146AA3d936934De0ebDEeb471668837674B) |
+| Atribut           | Nilai                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Nama Kontrak**  | `SortifyCards`                                                                                                                  |
+| **Standar Token** | ERC-1155 (Multi-Token)                                                                                                          |
+| **Jaringan**      | Ethereum Sepolia Testnet                                                                                                        |
+| **Alamat**        | [`0xb3805146AA3d936934De0ebDEeb471668837674B`](https://sepolia.etherscan.io/address/0xb3805146AA3d936934De0ebDEeb471668837674B) |
+| **Explorer**      | [Lihat di Sepolia Etherscan](https://sepolia.etherscan.io/address/0xb3805146AA3d936934De0ebDEeb471668837674B)                   |
 
 ### Fungsi Kontrak yang Digunakan Frontend
 
-| Fungsi | Tipe | Keterangan |
-|---|---|---|
-| `isCurator(address)` | `view` | Cek apakah alamat terdaftar sebagai kurator |
-| `mintCard(to, cardId, amount)` | `nonpayable` | Cetak kartu (hanya kurator) |
-| `balanceOf(account, id)` | `view` | Cek jumlah kartu yang dimiliki |
-| `uri(cardId)` | `view` | Ambil URI metadata IPFS kartu |
-| `maxQuota(cardId)` | `view` | Kuota maksimum cetak per kartu |
-| `currentSupply(cardId)` | `view` | Jumlah kartu yang sudah dicetak |
+| Fungsi                         | Tipe         | Keterangan                                  |
+| ------------------------------ | ------------ | ------------------------------------------- |
+| `isCurator(address)`           | `view`       | Cek apakah alamat terdaftar sebagai kurator |
+| `mintCard(to, cardId, amount)` | `nonpayable` | Cetak kartu (hanya kurator)                 |
+| `balanceOf(account, id)`       | `view`       | Cek jumlah kartu yang dimiliki              |
+| `uri(cardId)`                  | `view`       | Ambil URI metadata IPFS kartu               |
+| `maxQuota(cardId)`             | `view`       | Kuota maksimum cetak per kartu              |
+| `currentSupply(cardId)`        | `view`       | Jumlah kartu yang sudah dicetak             |
 
 ### Pemetaan Kartu
 
-| ID Token | Kategori | Deskripsi Singkat |
-|---|---|---|
-| `#1` | **Organik** | Sampah dari bahan hayati, dapat terurai biologis |
-| `#2` | **Anorganik** | Sampah nonhayati seperti plastik dan logam |
-| `#3` | **Kertas** | Objek berbahan kertas/karton yang dipisahkan tersendiri |
+| ID Token | Kategori      | Deskripsi Singkat                                       |
+| -------- | ------------- | ------------------------------------------------------- |
+| `#1`     | **Organik**   | Sampah dari bahan hayati, dapat terurai biologis        |
+| `#2`     | **Anorganik** | Sampah nonhayati seperti plastik dan logam              |
+| `#3`     | **Kertas**    | Objek berbahan kertas/karton yang dipisahkan tersendiri |
 
 ---
 
 ## 👥 Tim Pengembang Sortify
 
-| Nama | Peran |
-|---|---|
-| **Sri Wahyuni** | Project Lead & Backend AI (FastAPI, Model CNN/SVM) |
-| **Dika Saputri** | Blockchain Developer (Smart Contract ERC-1155, Solidity) |
-| **Dinda Triamita** | Frontend Developer (React, Vite, Ethers.js, UI/UX) |
-| **Dela Saputri** | QA, Dokumentasi & Desain Sistem Edukasi |
+| Nama               | Peran                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Sri Wahyuni**    | AI Engineer (Dataset, preprocessing, CNN, SVM, integrasi LLM, FastAPI)                                                        |
+| **Dika Saputri**   | Blockchain & IPFS Developer (Smart contract ERC-1155, kontrol akses, kuota, IPFS, testing, deployment, gas fee)               |
+| **Dinda Triamita** | Frontend & Web3 Developer (Struktur repo, React/Vite, integrasi API AI, MetaMask, Ethers.js, galeri kartu, riwayat transaksi) |
+| **Dela Saputri**   | UI/UX Designer & Dokumentasi (User flow, wireframe, Figma, usability testing, dokumentasi, laporan, slide, video demo)        |
 
 ---
 
