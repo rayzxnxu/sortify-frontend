@@ -299,9 +299,6 @@ npm run preview
 
 ![Tabel riwayat transaksi minting dengan tautan Etherscan](screenshots/04_riwayat_transaksi.png)
 
-> [!NOTE]
-> Simpan screenshot ke folder `screenshots/` di root proyek dan sesuaikan nama file di atas.
-
 ---
 
 ## 🔗 Smart Contract
