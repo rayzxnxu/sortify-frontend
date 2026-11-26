@@ -116,38 +116,59 @@ export async function mintSortifyCard(signer, toAddress, cardId, amount = 1) {
 export async function fetchMintHistory(provider, account = null) {
   const readProvider = getReadProvider(provider);
   const contract = getContract(readProvider);
-  const filter = account
-    ? contract.filters.CardMinted(null, account)
-    : contract.filters.CardMinted();
 
-  let logs = [];
   try {
     const latest = await readProvider.getBlockNumber();
-    const ranges = [10000, 5000, 1000];
-    for (const span of ranges) {
+    const step = 10000;
+    const minBlock = Math.max(0, latest - 150000);
+    let logs = [];
+
+    for (let toBlock = latest; toBlock > minBlock; toBlock -= step) {
+      const fromBlock = Math.max(minBlock, toBlock - step + 1);
       try {
-        const fromBlock = Math.max(0, latest - span);
-        logs = await contract.queryFilter(filter, fromBlock, "latest");
-        break;
+        const chunk = await contract.queryFilter("CardMinted", fromBlock, toBlock);
+        logs.push(...chunk);
+        if (logs.length >= 20) break;
       } catch {
-        // Coba rentang blok lebih kecil jika RPC pruned membatasi eth_getLogs
+        // Lewati jika RPC membatasi chunk tertentu
       }
     }
+
+    if (logs.length === 0) {
+      for (let toBlock = latest; toBlock > minBlock; toBlock -= step) {
+        const fromBlock = Math.max(minBlock, toBlock - step + 1);
+        try {
+          const chunk = await contract.queryFilter("TransferSingle", fromBlock, toBlock);
+          const mintOnly = chunk.filter(
+            (l) => l.args?.from === "0x0000000000000000000000000000000000000000"
+          );
+          logs.push(...mintOnly);
+          if (logs.length >= 20) break;
+        } catch {
+          // Lewati jika RPC membatasi
+        }
+      }
+    }
+
+    return logs
+      .filter((log) => !account || log.args?.to?.toLowerCase() === account.toLowerCase())
+      .map((log) => {
+        const id = Number(log.args?.cardId ?? log.args?.id ?? 0);
+        const amount = Number(log.args?.amount ?? log.args?.value ?? 1);
+        return {
+          txHash: log.transactionHash,
+          blockNumber: log.blockNumber,
+          curator: log.args?.curator ?? log.args?.operator ?? "-",
+          to: log.args?.to ?? "-",
+          cardId: id,
+          kategori: CARD_ID_TO_LABEL[id] || `Kartu #${id}`,
+          amount,
+          explorerUrl: `${SEPOLIA_EXPLORER}/tx/${log.transactionHash}`,
+        };
+      })
+      .reverse();
   } catch (err) {
-    console.warn("Gagal mengambil riwayat CardMinted:", err);
+    console.warn("Gagal mengambil riwayat minting:", err);
     return [];
   }
-
-  return logs
-    .map((log) => ({
-      txHash: log.transactionHash,
-      blockNumber: log.blockNumber,
-      curator: log.args.curator,
-      to: log.args.to,
-      cardId: Number(log.args.cardId),
-      kategori: CARD_ID_TO_LABEL[Number(log.args.cardId)] || `Kartu #${log.args.cardId}`,
-      amount: Number(log.args.amount),
-      explorerUrl: `${SEPOLIA_EXPLORER}/tx/${log.transactionHash}`,
-    }))
-    .reverse();
 }
