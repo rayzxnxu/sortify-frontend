@@ -57,8 +57,11 @@ export default function UploadKlasifikasi({
     e.preventDefault();
     setIsDragging(false);
     const dropped = e.dataTransfer.files?.[0];
-    if (dropped && dropped.type.startsWith("image/")) {
+    if (!dropped) return;
+    if (dropped.type.startsWith("image/")) {
       terimaFile(dropped);
+    } else {
+      setError("Format berkas tidak didukung. Unggah gambar berformat JPG atau PNG.");
     }
   };
 
@@ -126,8 +129,25 @@ export default function UploadKlasifikasi({
       });
       if (onMintSuccess) onMintSuccess();
     } catch (e) {
-      const reason = e.reason || e.shortMessage || e.message || "Transaksi gagal.";
-      setMintError(reason);
+      if (
+        e?.code === "ACTION_REJECTED" ||
+        e?.info?.error?.code === 4001 ||
+        e?.reason === "rejected"
+      ) {
+        setMintError(
+          "Transaksi dibatalkan oleh pengguna melalui MetaMask. Tidak ada kartu yang dicetak."
+        );
+      } else if (e?.code === "INSUFFICIENT_FUNDS") {
+        setMintError(
+          "Saldo SepoliaETH tidak mencukupi untuk membayar biaya gas transaksi."
+        );
+      } else if (e?.code === "INVALID_ARGUMENT") {
+        setMintError("Alamat wallet penerima tidak valid.");
+      } else if (e?.reason) {
+        setMintError(`Transaksi ditolak smart contract: ${e.reason}`);
+      } else {
+        setMintError(e?.shortMessage || e?.message || "Transaksi gagal diproses.");
+      }
     } finally {
       setMintLoading(false);
     }
@@ -308,7 +328,11 @@ export default function UploadKlasifikasi({
                   Akun ini bukan kurator sehingga tidak bisa memanggil mintCard.
                 </small>
               )}
-              {mintError && <p className="helper-err">{mintError}</p>}
+              {mintError && (
+                <div className="alert-banner" style={{ marginTop: 12 }}>
+                  {mintError}
+                </div>
+              )}
 
               {txResult && (
                 <div className="tx-success-box">
