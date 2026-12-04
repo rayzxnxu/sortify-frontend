@@ -347,10 +347,13 @@ npm run preview
 
 ## 📄 Lisensi
 
-Proyek ini dibuat untuk keperluan tugas kuliah. Silakan gunakan dan modifikasi dengan menyertakan atribusi kepada tim Sortify.
+---
+
+## 📄 Lisensi
+
+Hak Cipta © 2026 Tim Sortify (Kelompok 6 — D4 Teknik Informatika Multimedia, Politeknik Negeri Samarinda).  
+Repositori ini disusun untuk keperluan proyek akhir dan audit penilaian akademik. Penggunaan, distribusi, atau publikasi terbuka memerlukan persetujuan seluruh anggota tim.
 
 ---
 
-<div align="center">
-  <sub>Dibuat dengan ❤️ oleh Tim Sortify — Edukasi Pilah Sampah Berbasis Blockchain</sub>
-</div>
+<p align="center">Tim Sortify (Kelompok 6) — Edukasi Pilah Sampah Berbasis AI & Blockchain</p>
