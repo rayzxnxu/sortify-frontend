@@ -347,10 +347,6 @@ npm run preview
 
 ## 📄 Lisensi
 
----
-
-## 📄 Lisensi
-
 Hak Cipta © 2026 Tim Sortify (Kelompok 6 — D4 Teknik Informatika Multimedia, Politeknik Negeri Samarinda).  
 Repositori ini disusun untuk keperluan proyek akhir dan audit penilaian akademik. Penggunaan, distribusi, atau publikasi terbuka memerlukan persetujuan seluruh anggota tim.
 
