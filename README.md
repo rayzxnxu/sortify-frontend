@@ -284,18 +284,22 @@ npm run preview
 ## 🖼️ Screenshot Antarmuka
 
 ### Halaman Awal — Belum Connect Wallet
+*Halaman utama Sortify yang menampilkan status kontrak Sepolia, tombol Connect Wallet, dan area unggah foto sampah untuk klasifikasi AI.*
 
 ![Halaman awal sebelum connect wallet](screenshots/01_halaman_awal.png)
 
 ### Hasil Klasifikasi AI & Form Minting
+*Tampilan rekomendasi kategori AI beserta skor keyakinan, penjelasan edukatif, dan panel tinjauan kurator sebelum mencetak kartu ERC-1155.*
 
 ![Hasil klasifikasi sampah dan form cetak kartu](screenshots/02_hasil_klasifikasi.png)
 
 ### Galeri Kartu ERC-1155
+*Koleksi tiga kartu edukasi sampah (#1 Organik, #2 Anorganik, #3 Kertas) yang memuat aset IPFS beserta informasi kuota.*
 
 ![Galeri tiga kartu edukasi ERC-1155](screenshots/03_galeri_kartu.png)
 
 ### Riwayat Transaksi Minting (Sepolia)
+*Daftar log transaksi pencetakan kartu yang telah terkonfirmasi di jaringan Ethereum Sepolia Testnet.*
 
 ![Tabel riwayat transaksi minting dengan tautan Etherscan](screenshots/04_riwayat_transaksi.png)
 
